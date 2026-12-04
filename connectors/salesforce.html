@@ -444,7 +444,7 @@
         <h3>Package, User and Credential</h3>
         <ul class="tight">
           <li>Request API client credentials from <code>membership@tsanet.org</code></li>
-          <li>Install from the <a href="https://github.com/tsanetgit/SFDC_App/releases">GitHub releases page</a>, using the release marked Latest (2.14 since 2026-10-21) rather than a pre-release. Choose all users or specific profiles, and grant third-party website access when prompted</li>
+          <li>Install from the <a href="https://github.com/tsanetgit/SFDC_App/releases">GitHub releases page</a>, using the release marked Latest (2.14 since 2026-10-21) rather than a pre-release. Choose all users or specific profiles. The published Installation Guide still says to grant access to third-party websites, which is 2.13 text: 2.14 ships no Remote Site Settings (none on <code>TSANetConnect-2.14-Release</code> or <code>main</code>, three on <code>Release-v2.13</code>; source-read 2026-12-04). If the installer shows no such prompt, nothing is missing</li>
           <li>Create the integration user; check its licence (see <a href="#inbound">Inbound</a>)</li>
           <li>Assign <strong>TSANet Connect Permissions (Admin)</strong> or <strong>(Employee)</strong> to people, and <strong>TSANet Integration User Access</strong> to the integration user only</li>
           <li>As yourself, enter the TSANet client id and secret on the External Credential's <code>TSANetApp</code> principal until it shows <em>Configured</em></li>

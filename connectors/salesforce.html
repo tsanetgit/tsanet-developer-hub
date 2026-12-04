@@ -50,7 +50,7 @@
       <span><b>Status</b> GA · managed package v2.14</span>
       <span><b>Surface</b> Case record page + TSANet Case object</span>
       <span><b>Repo</b> tsanetgit/SFDC_App</span>
-      <span><b>Updated</b> 2026-10-24</span>
+      <span><b>Updated</b> 2026-12-04</span>
     </div>
     <div class="toc">
       <a href="#class">Connector class</a>
@@ -62,6 +62,7 @@
       <a href="#flows">Flows &amp; automation</a>
       <a href="#setup">Setup</a>
       <a href="#gotchas">Gotchas</a>
+      <a href="#skill">Build with an assistant</a>
     </div>
   </div>
 </header>
@@ -486,9 +487,31 @@
         <li><strong>"View Encrypted Data" is a separate permission set</strong> you create yourself and should grant narrowly — it exposes encrypted field values wherever they appear.</li>
         <li><strong>Cases auto-close after 30 days of inactivity.</strong> Worth knowing before you build reporting that assumes a manual close.</li>
         <li><strong>Two API rules this page does not repeat.</strong> Rejections arrive as HTTP 500 unless the caller sends <code>Accept: application/problem+json</code>, and there is no idempotency key on create — a retried create is a second case. Both on <a href="../api/index.html">Working with the API</a>.</li>
-        <li><strong>Check <code>TSANetError__c</code> first.</strong> It is where <code>ErrorLogger</code> writes, and it is faster than a trace flag for most failures.</li>
+        <li><strong>Check <code>TSANetError__c</code> first.</strong> It is where <code>ErrorLogger</code> writes, and it is faster than a trace flag for most failures. The <a href="#skill">deployment skill</a> keys its troubleshooting catalog on that object's Context values.</li>
       </ul>
     </div>
+  </div>
+</section>
+
+<section id="skill">
+  <div class="wrap">
+    <p class="eyebrow">Build with an assistant</p>
+    <h2>The Deployment Skill, and How to Load It</h2>
+    <p>The package repository ships an agent skill — <a href="https://github.com/tsanetgit/SFDC_App/tree/main/skills/sfdc-app-deploy"><code>skills/sfdc-app-deploy</code></a>, merged on 2026-12-04 — that helps a member's Salesforce admin, or whoever at TSANet is helping them, install, upgrade and troubleshoot the package. It is plain markdown: a <code>SKILL.md</code> that routes, three reference files it points into, and an <code>evals</code> folder that rides along when you copy it. The references cover a fresh 2.14 install in the guide's order, each step ending with how to confirm it worked; the 2.13 upgrade, including removing the old Site webhook through the v1 delete path; and a troubleshooting catalog keyed on the exact Context values the package writes to <code>TSANetError__c</code>, with read-only queries for the error log, the integration user's licence and permission sets, the credential record and the scheduled jobs. The skill says it was checked against <code>main</code> and the GitBook Package Configuration page on 2026-12-04, at release 2.14, and that the GitBook page wins wherever the two disagree. Every skill TSANet ships, and how to load one into any assistant, is collected on <a href="../topics/agentic-usage.html#skills">Agentic usage with TSANet Connect</a>.</p>
+    <h3>Loading It</h3>
+    <p><strong>Claude Code</strong> — copy the whole folder into your project's skills directory; the references must ride along with the <code>SKILL.md</code> that cites them:</p>
+    <pre><code>git clone --depth 1 https://github.com/tsanetgit/SFDC_App.git
+cp -R SFDC_App/skills/sfdc-app-deploy  your-project/.claude/skills/</code></pre>
+    <p><strong>Other assistants</strong> — attach <code>SKILL.md</code> and the <code>references/</code> files as project instructions; nothing in it is Claude-specific. The skill lives in the package repository and is to be re-checked on each package release, so refresh your copy when you upgrade the package.</p>
+    <h3>Typical First Steps</h3>
+    <ul class="tight">
+      <li><strong>Start from where you are.</strong> <em>"We're installing TSANet Connect 2.14 in a sandbox"</em> and <em>"we upgraded from 2.13 last week"</em> take different paths, and the skill picks one from the first message.</li>
+      <li><strong>Give it the error log early.</strong> Run the skill's error-log query and paste the rows. The Created By column often names the cause by itself: a Site Guest User row means a 2.13 webhook is still registered, and an integration-user row saying "No access to entity" points at the licence.</li>
+      <li><strong>Expect it to name package defects as defects.</strong> Two catalog entries are marked as known 2.14.0 defects rather than misconfiguration: the Case-feed note failure on an integration user that cannot post to the feed (<a href="https://github.com/tsanetgit/SFDC_App/issues/243">tsanetgit/SFDC_App#243</a>), and the new-case notification flow failing when a recipient is inactive (<a href="https://github.com/tsanetgit/SFDC_App/issues/244">tsanetgit/SFDC_App#244</a>).</li>
+      <li><strong>Escalate with what it collects.</strong> When the catalog does not cover it, the skill lists what to send TSANet: package version, org and TSANet environment, the error rows with customer details removed, and for webhook problems the webhook record's id, callback domain and Active value.</li>
+    </ul>
+    <div class="note"><strong>Two places it goes beyond the guide, on purpose.</strong> It assigns <strong>TSANet Integration User Access</strong> in the guide's Step 1 rather than 3.1, because the sync jobs start as the integration user in Step 2. And it requires Create on Cases in the integration user's profile, which the package checks before posting a note to the Case feed and the guide does not mention; that requirement is marked provisional until <a href="https://github.com/tsanetgit/SFDC_App/issues/243">#243</a> closes. Its four eval scenarios have not yet been run with and without the skill; that is tracked in <a href="https://github.com/tsanetgit/SFDC_App/issues/245">tsanetgit/SFDC_App#245</a>.</div>
+    <div class="note"><strong>Boundaries worth keeping.</strong> The admin makes every change in their own org; the skill explains and checks. Client secrets and consumer secrets are entered in Setup, never pasted into an assistant session, and the skill says how to rotate one if it is. Where the skill seems to disagree with the GitBook guide or the package source, those are the authority.</div>
   </div>
 </section>
 

@@ -51,7 +51,7 @@
       <span><b>Topic</b> Integration architecture</span>
       <span><b>Grounded in</b> Five platforms</span>
       <span><b>Audience</b> Anyone scoping an integration</span>
-      <span><b>Updated</b> 2026-11-17</span>
+      <span><b>Updated</b> 2026-12-07</span>
     </div>
     <div class="toc">
       <a href="#question">The question</a>
@@ -207,7 +207,7 @@
       <li><strong>Are there native outbound events?</strong> No webhooks means either something installed emits them, or you poll. Both are real answers; polling is not a failure.</li>
       <li><strong>Where can durable state live?</strong> If the platform gives you no first-class object to hold case linkage, something you operate has to hold it — and that thing becomes precious.</li>
     </ol>
-    <div class="note"><strong>Ask a fifth question of the member, not the platform:</strong> does their policy allow case content to transit infrastructure they do not operate? For an in-tenant platform, a "no" is already satisfied. For a gateway-class platform, it decides hosting rather than class: the member runs the adapter in its own environment instead of TSANet hosting it. So does a wish for <a href="end-to-end-encryption.html">end-to-end encryption</a>: the gateway engine supports it for self-hosted deployments only, until TSANet decides whether it may hold a member's private keys. Self-hosting is documented in the gateway's member-hosting guide but has not yet been run by a member as written; the <a href="../connectors/fin-intercom.html">Fin / Intercom</a> page carries the details. Either way it is cheaper to hear at scoping than at security review.</div>
+    <div class="note"><strong>Ask a fifth question of the member, not the platform:</strong> does their policy allow case content to transit infrastructure they do not operate? For an in-tenant platform, a "no" is already satisfied. For a gateway-class platform, it decides hosting rather than class: the member runs the adapter in its own environment instead of TSANet hosting it. So does a wish for <a href="end-to-end-encryption.html">end-to-end encryption</a>: the gateway engine supports it for self-hosted deployments only, because the E2EE workgroup decided for the pilot that each member using E2EE hosts its own integration. Self-hosting is documented in the gateway's member-hosting guide but has not yet been run by a member as written; the <a href="../connectors/fin-intercom.html">Fin / Intercom</a> page carries the details. Either way it is cheaper to hear at scoping than at security review.</div>
     <h3>Where the Shipped Connectors Landed</h3>
     <div class="twrap">
       <table>

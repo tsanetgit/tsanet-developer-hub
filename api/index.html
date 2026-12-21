@@ -296,7 +296,12 @@
     <h2>Two Fields, Rendered Twice</h2>
     <div class="gotcha">
       <h4>Never copy <code>summary</code> into <code>description</code></h4>
-      <p><code>summary</code> is required and capped at 500 characters; <code>description</code> is optional and capped at 5,000. The web UI renders both as separate labelled sections, so posting identical values displays the text twice. It looks like a duplication bug and it is intentional rendering. Present two fields — Subject and Details — and send <code>description</code> only when it has content.</p>
+      <p><code>summary</code> is required, with a declared maximum of 500 characters; <code>description</code> is optional, with a declared maximum of 5,000. The web UI renders both as separate labelled sections, so posting identical values displays the text twice. It looks like a duplication bug and it is intentional rendering. Present two fields — Subject and Details — and send <code>description</code> only when it has content.</p>
+    </div>
+    <div class="gotcha">
+      <h4>Declared lengths are not enforced, and partners' fields can be smaller</h4>
+      <p>The specification declares maximum lengths (500 for a summary, 10,000 for a case description, 5,000 for a note description), but the API does not check them, so text arrives as the sender wrote it. A partner's own description field can be as small as about 1,500 characters. What a receiver does when a value will not fit, and when to reject instead, is in <a href="../topics/field-limits.html">When a field is too long for the receiver</a>.</p>
+      <p class="where">Spec-read on Production, 2026-12-21; source-read on the API's release and development branches</p>
     </div>
     <div class="gotcha">
       <h4>Note content comes back as HTML</h4>

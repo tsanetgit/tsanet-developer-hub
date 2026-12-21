@@ -56,7 +56,7 @@
 <section id="published">
   <div class="wrap">
     <p class="eyebrow">Published</p>
-    <h2>Seven Topics</h2>
+    <h2>Eight Topics</h2>
 
     <a class="topic" href="connector-classes.html">
       <h3>Two Ways to Build a Connector</h3>
@@ -136,6 +136,17 @@
         <span>Compared · six platforms' agent tooling</span>
         <span>Proposed · MCP server, A2A extension, agent directory</span>
         <span>Live · the REST API, for any agent</span>
+      </div>
+      <span class="more">Read the topic →</span>
+    </a>
+    <a class="topic" href="field-limits.html">
+      <h3>When a Field Is Too Long for the Receiver</h3>
+      <p>Description fields range from about 1,500 to 65,000 characters across members' systems, and the API delivers text as sent. What every connector does when a value will not fit: the receiver keeps everything, shortening its own field and keeping the full text in a note, and a case it cannot take gets a rejection that tells the sender what to fix. Includes the two additions for encrypted relationships.</p>
+      <div class="grounds">
+        <span>Rule · receiver keeps the full text</span>
+        <span>Rule · reject with a reason</span>
+        <span>Spec · declared lengths, not enforced</span>
+        <span>E2EE · keep the encrypted original</span>
       </div>
       <span class="more">Read the topic →</span>
     </a>

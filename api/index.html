@@ -226,6 +226,18 @@
       <p>Partners change their own forms. The <code>documentId</code> you must submit with a case comes from that fetch, so a cached form means a stale <code>documentId</code> and a rejected submission. Cache it for the duration of one submission flow, never longer.</p>
     </div>
     <div class="gotcha">
+      <h4>A case read gives no stable key for a custom field</h4>
+      <p>When you submit a case, each custom field carries the form's <code>fieldId</code>. When you read a case, each custom field comes back with <code>id</code>, <code>section</code>, <code>fieldName</code>, <code>value</code>, <code>displayOrder</code> and <code>type</code>, and no <code>fieldId</code>. The <code>id</code> is that value's own record on this case, different on every case, so it cannot identify a field across cases. <code>fieldName</code> is the field's label as it was when the case was submitted, and on every read <code>{{Send_Member}}</code> in it is replaced by the submitting company's name.</p>
+      <p>Until a read carries the form's field ID, a receiver can only match a custom field by its label, and that breaks when someone renames the field. Three things limit the damage:</p>
+      <ul class="tight">
+        <li>Treat a form's labels as part of your integration: agree with whoever maintains the form that a label you depend on is not renamed without notice.</li>
+        <li>Expect <code>{{Send_Member}}</code> in a label to arrive as the sender's company name.</li>
+        <li>When a field you depend on is missing, reject the case with a reason that names the field, rather than failing silently. See <a href="../topics/field-limits.html#receivers">the rule for receivers</a>.</li>
+      </ul>
+      <p>Encrypted custom fields are the exception. On an end-to-end encrypted relationship, a protected custom field carries its form <code>fieldId</code> inside the encrypted value's protected header, and the SDK's <code>connect-e2ee</code> module returns it after verification.</p>
+      <p class="where">Spec-read on Production, 2026-12-21; source-read on the API's release and development branches and on <code>connect-e2ee</code></p>
+    </div>
+    <div class="gotcha">
       <h4>SELECT options are newline-delimited</h4>
       <p>The <code>options</code> string on a custom field separates choices with CRLF, not commas, and the structured <code>selections[]</code> array is frequently empty. Splitting on commas collapses every choice into one option — a bug that renders perfectly and is wrong. Prefer <code>selections[].value</code>, fall back to splitting on newlines, then commas.</p>
       <p class="where">Worked through on <a href="../connectors/zendesk.html#gotchas">Zendesk → Platform gotchas</a></p>

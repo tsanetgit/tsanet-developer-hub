@@ -40,8 +40,8 @@
     <h1>The Canonical Case Model, and How Connectors Map onto It</h1>
     <p class="abstract">Every TSANet connector maps the same canonical collaboration case onto a different platform's data model. This document specifies that canonical model, the places where the write schema and the read schema deliberately diverge, and the mapping decisions each connector has to make. It is for anyone building or reviewing an integration against the Connect API.</p>
     <div class="meta-table">
-      <div class="meta-cell"><b>Date</b><span>2026-10-28</span></div>
-      <div class="meta-cell"><b>Version</b><span>0.4</span></div>
+      <div class="meta-cell"><b>Date</b><span>2026-12-22</span></div>
+      <div class="meta-cell"><b>Version</b><span>0.5</span></div>
       <div class="meta-cell"><b>Audience</b><span>Member integrators</span></div>
       <div class="meta-cell"><b>Verified against</b><span>Connect API OpenAPI spec as served by Production and Beta, 2026-10-28: byte-identical, last modified 2026-10-26 (Production) and 2026-10-19 (Beta). Earlier: Production (v3.2.3) and Beta (v3.2.5), 2026-10-20. Spec-read; Production not probed</span></div>
     </div>
@@ -83,7 +83,7 @@
     <p>The status schema carries lifecycle state the write schema has no concept of: <code>token</code>, <code>status</code>, <code>direction</code>, <code>createdAt</code> and <code>updatedAt</code>, <code>respondBy</code>, and <code>responded</code>. Two of these deserve particular attention.</p>
     <ul>
       <li><code>token</code> is the join key for everything. It appears in every subsequent URL and in every webhook payload. Persist it at creation, before anything else in your flow can fail.</li>
-      <li><code>responded</code> is a boolean, and it — not the status name — is what gates the response SLA. Once it is true the platform has stopped tracking <code>respondBy</code>, so any countdown built on the status name alone will display a deadline nobody is measuring.</li>
+      <li><code>respondBy</code> is the receiver's first-response deadline, and the status, not <code>responded</code>, is what gates it: the platform tracks <code>respondBy</code> only while the case is OPEN. <code>responded</code> is true after an acceptance, but a rejection made through the API and an information request both leave it false, so a breach check built on <code>responded</code> alone flags cases nobody is measuring. The full rule is on the <a href="../api/index.html#cases">API page</a>.</li>
     </ul>
 
     <div class="callout">
@@ -182,6 +182,7 @@
     <h2><span class="sec-no">6</span>Revision History</h2>
     <table class="doc">
       <tr><th>Version</th><th>Date</th><th>Change</th></tr>
+      <tr><td>0.5</td><td>2026-12-22</td><td>§2.2 corrected: the response deadline is gated on OPEN status, not on <code>responded</code>, which a rejection through the API and an information request leave false. Source-read on the API and the TSANet web application.</td></tr>
       <tr><td>0.4</td><td>2026-10-28</td><td>Production now serves the same specification as Beta (byte-identical on 2026-10-28; Production's last modified 2026-10-26). §2.2 and §5 re-framed from Production-versus-Beta to earlier-versus-current specification, with Production spec-read and unprobed. §2.2 links the end-to-end encryption topic.</td></tr>
       <tr><td>0.3</td><td>2026-10-20</td><td>§5.2 split Production from Beta: the Beta note object carries <code>companyId</code>, reader-relative <code>direction</code> and <code>type</code>, and makes <code>priority</code> optional. New §5.3 on note types. Beta-only <code>encrypted</code> / <code>manifest</code> fields noted in §2.2. Verified-against names both environments.</td></tr>
       <tr><td>0.2</td><td>2026-09-13</td><td>Add the <code>testSubmission</code> / <code>testCase</code> row to the divergence table; cross-reference TSANET-2026-002.</td></tr>

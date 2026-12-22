@@ -117,7 +117,7 @@
       <li><b>Get a Beta account</b> from <a href="mailto:membership@tsanet.org">membership@tsanet.org</a>, and if you will use OAuth client credentials, have TSANet provision your service principal at the same time — an app-only token is not accepted until they have.</li>
       <li><b>Call <code>GET /v1/me</code></b> and confirm the company your credentials resolve to. Every call is scoped to that identity.</li>
       <li><b>Fetch a partner's process form fresh</b> and submit a case with <code>testSubmission: true</code>. Nothing you send reaches a real partner while the flag is set, and the <code>documentId</code> you must submit comes from that fetch.</li>
-      <li><b>Read it back.</b> The shape you write is not the shape you read, and <code>responded</code>, not the status name, is what gates the SLA. <a href="../docs/tsanet-2026-001-canonical-case-model.html">TSANET-2026-001</a> is the map.</li>
+      <li><b>Read it back.</b> The shape you write is not the shape you read, and the response clock runs only while a case is OPEN, so gate on the status, not on <code>responded</code>. <a href="../docs/tsanet-2026-001-canonical-case-model.html">TSANET-2026-001</a> is the map.</li>
       <li><b>Send the Accept header on every call</b> — <code>Accept: application/json, application/problem+json</code> — or every rejection arrives as HTTP 500 and looks like an outage.</li>
       <li><b>Persist the token at creation</b>, before anything else in your flow can fail. There is no idempotency key on create; a blind retry is a second case.</li>
       <li><b>Subscribe to webhooks on v2</b>, verify the signature before processing, fast-ack, and keep a poll behind the push — delivery is at-least-once and the fetch is what establishes truth.</li>

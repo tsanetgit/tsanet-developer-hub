@@ -270,8 +270,11 @@
       <p class="where">The full outcome taxonomy is on <a href="../connectors/fin-intercom.html#taxonomy">Fin / Intercom → Submit outcomes</a></p>
     </div>
     <div class="gotcha">
-      <h4><code>responded</code> gates the SLA, not the status name</h4>
-      <p>The SLA tracks the <em>initial acknowledgment</em> deadline only. Once <code>responded</code> is true, the platform stops tracking — so a countdown shown on an ACCEPTED case is a deadline nobody is measuring. Gate every SLA display and breach check on <code>responded === false</code>.</p>
+      <h4>The response clock runs while a case is OPEN, not while <code>responded</code> is false</h4>
+      <p><code>respondBy</code> is the receiver's deadline for a first response. The platform sets it when the case is created, from the community's response time for the case's priority, and tracks it only while the case is OPEN. If the case is still OPEN when <code>respondBy</code> passes, the platform emails both companies once and adds a system note with the receiver's escalation instructions. Accepting, rejecting or requesting information takes the case out of OPEN and ends the receiver's clock, so a countdown shown on any other status is a deadline nobody is measuring.</p>
+      <p>Do not gate on <code>responded</code> alone. Accepting sets it to true, but a rejection sets it to true only in the web application and leaves it false through the API, and an information request leaves it false. Gate every SLA display and breach check on <code>status</code> OPEN and a <code>respondBy</code> in the past.</p>
+      <p>After an information request, the same deadline concerns the sender: if it passes with no information response, the platform reminds the sender. A request made in the web application restarts <code>respondBy</code> for that answer; one made through the API leaves it as it was.</p>
+      <p class="where">Source-read on the API's release branch and the TSANet web application, 2026-12-22; not probed</p>
     </div>
     <div class="gotcha">
       <h4>Only the submitting company can close</h4>

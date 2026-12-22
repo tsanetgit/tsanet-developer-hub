@@ -47,7 +47,7 @@
       <span><b>Status</b> GA</span>
       <span><b>Surface</b> Ticket sidebar + nav bar</span>
       <span><b>Repo</b> tsanetgit/Zendesk_App</span>
-      <span><b>Updated</b> 2026-10-28</span>
+      <span><b>Updated</b> 2026-12-22</span>
     </div>
     <div class="toc">
       <a href="#class">Connector class</a>
@@ -265,7 +265,7 @@ Accept: application/json, application/problem+json</code></pre>
       <div class="diagram">
         <svg viewBox="0 0 800 230" style="min-width:700px" role="img" aria-labelledby="lcT lcD">
           <title id="lcT">TSANet case lifecycle as seen by the Zendesk connector</title>
-          <desc id="lcD">A case moves from Open to Information or Accepted, and then to Closed. Rejected is a terminal state drawn here from Information; the specification states no precondition for rejection, and the SDK skill's rule is that reject requires INFORMATION, so whether it is also reachable directly from Open is unverified. The SLA clock runs only while the case is Open and unresponded.</desc>
+          <desc id="lcD">A case moves from Open to Information or Accepted, and then to Closed. Rejected is a terminal state drawn here from Information; the specification states no precondition for rejection, and the SDK skill's rule is that reject requires INFORMATION, so whether it is also reachable directly from Open is unverified. The response clock runs only while the case is Open.</desc>
           <defs><marker id="lcA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--slate)"/></marker></defs>
 
           <rect x="20" y="46" width="150" height="52" rx="6" fill="rgba(204,78,11,.08)" stroke="var(--orange)" stroke-width="1.5"/>
@@ -274,7 +274,7 @@ Accept: application/json, application/problem+json</code></pre>
 
           <rect class="bx" x="250" y="12" width="150" height="52" rx="6"/>
           <text class="tt" x="325" y="36" text-anchor="middle">INFORMATION</text>
-          <text class="tl" x="325" y="54" text-anchor="middle">clock stopped</text>
+          <text class="tl" x="325" y="54" text-anchor="middle">sender reminded</text>
 
           <rect class="bx" x="250" y="112" width="150" height="52" rx="6"/>
           <text class="tt" x="325" y="136" text-anchor="middle">ACCEPTED</text>
@@ -301,13 +301,13 @@ Accept: application/json, application/problem+json</code></pre>
 
           <text class="tl" x="20" y="196" style="fill:var(--orange);font-weight:600">SLA window</text>
           <path d="M20,206 H170" stroke="var(--orange)" stroke-width="2"/>
-          <text class="tl" x="182" y="210">respondBy tracks the initial acknowledgment only. Once responded is true, TSANet stops tracking — so must you.</text>
+          <text class="tl" x="182" y="210">respondBy is the receiver's first-response deadline, tracked only while the case is OPEN.</text>
         </svg>
       </div>
-      <figcaption>The <code>responded</code> flag, not the status name, is the gate. <code>false</code> means the acknowledgment clock is running; <code>true</code> means the case has been accepted, rejected, or had information requested.</figcaption>
+      <figcaption>The status is the gate: the clock runs only while the case is OPEN. <code>responded</code> is not a reliable signal on its own. Accepting sets it to true, a rejection sets it to true only from the web application, and an information request leaves it false. In INFORMATION the deadline concerns the sender, who is reminded if it passes with no answer.</figcaption>
     </figure>
     <ul class="tight">
-      <li><strong>Gate every SLA display and breach check on <code>responded === false</code>.</strong> Showing a countdown on an ACCEPTED case is showing a deadline TSANet is no longer tracking.</li>
+      <li><strong>Gate every SLA display and breach check on <code>status === 'OPEN'</code> and a past <code>respondBy</code>, on inbound cases only.</strong> That is what the connector's background poller checks, together with <code>responded === false</code>. Showing a countdown on an ACCEPTED case is showing a deadline TSANet is no longer tracking.</li>
       <li><strong>Only the submitting company can close.</strong> Calling <code>/closure</code> as the receiver returns an error, so show the Close action only when <code>direction === 'OUTBOUND'</code>.</li>
       <li><strong><code>token</code> is the primary key</strong> — save it the moment a case is created. The numeric <code>id</code> exists but every API path uses <code>token</code>.</li>
       <li><strong><code>PENDINGACTION</code></strong> is an additional status the <code>/v2</code> list endpoints return and filter on; it surfaces cases awaiting an action from your side.</li>

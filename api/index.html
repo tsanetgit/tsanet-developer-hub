@@ -87,7 +87,7 @@
         <li><strong>Secret rotation is marked as not implemented.</strong> To change a webhook secret, delete the subscription and create it again.</li>
         <li><strong>Attachment V2 leaves a note.</strong> Completing an upload adds a "File received" note to the case.</li>
       </ul>
-      <p>This is spec-read only. The hub has not probed Production, and a field being in the served specification is not proof the deployed code honors it. Where a claim on this page rests on a probe, it names the environment probed. The path counts, sunset table, enums, note caps, event types and retry policy were re-checked on 2026-12-23.</p>
+      <p>The encryption check and the single-note read were probed on Beta on 2026-12-23; the rest of this list is spec-read. The hub has not probed Production, and a field being in the served specification is not proof the deployed code honors it. Where a claim on this page rests on a probe, it names the environment probed. The path counts, sunset table, enums, note caps, event types and retry policy were re-checked on 2026-12-23.</p>
       <div class="out">
         <a href="https://tsanet.gitbook.io/connect/api-reference">API Reference →</a>
         <a href="https://tsanet.gitbook.io/connect/api-reference/integration-guide">Integration guide →</a>
@@ -577,7 +577,7 @@ curl "$BASE/v1/me" \
       <h4>Encrypted content comes back as sent, but older records may not</h4>
       <p>Requests and notes carry two optional fields: <code>manifest</code> (an opaque Compact JWS) and <code>encrypted</code> (boolean, default <code>false</code>). When <code>encrypted</code> is true, <code>problemDescription</code> and a note's <code>summary</code> and <code>description</code> each have to be a JWE in general JSON serialization. A valid value is stored and returned exactly as sent. Any other value is refused and nothing is stored: 400 <code>invalid-encrypted-value</code> with the problem+json header, or the legacy 500 without it.</p>
       <p>Earlier releases ran encrypted values through the HTML sanitizer too, which rewrote <code>"</code> to <code>&amp;#34;</code> and broke the manifest's digests. Records stored then keep the rewritten text, so receivers still need to decode those before verifying.</p>
-      <p class="where">Spec-read on Beta and Production, 2026-12-23; not yet probed by the hub. The earlier rewrite was observed on Development. Background in <a href="../topics/end-to-end-encryption.html#edges">End-to-end encryption</a></p>
+      <p class="where">Probed on Beta, 2026-12-23: a case and a note came back exactly as sent, and an invalid note was refused. Production is spec-read. The earlier rewrite was observed on Development. Background in <a href="../topics/end-to-end-encryption.html#edges">End-to-end encryption</a></p>
     </div>
     <div class="gotcha">
       <h4>Note types and direction: in both specifications, probed on Beta only</h4>

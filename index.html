@@ -148,7 +148,7 @@
         <div class="stage" data-s="CLOSED">
           <div class="dot"></div>
           <div class="stage-name">CLOSED</div>
-          <div class="stage-sub">Only you can close</div>
+          <div class="stage-sub">You close the case</div>
         </div>
       </div>
       <div class="rail-note"><span class="pulse" aria-hidden="true"></span><span id="note"><b>POST /v1/collaboration-requests</b> — you submit; the response clock starts</span></div>
@@ -357,13 +357,13 @@
     </div>
     <div class="topic-band" style="border-left:3px solid var(--orange)">
       <h3><a href="topics/end-to-end-encryption.html" style="color:var(--ink)">End-to-End Encryption of Case Content →</a></h3>
-      <p>Case text that only the two members on the case can read, with the keys at each member's own connector and none on the platform. The two API fields that carry it, how the first implementation, a proof of concept, encrypts and signs, where every connector stands (the SDK and the gateway engine now implement it too), and the platform behaviour that currently breaks the signature.</p>
+      <p>Case text that only the two members on the case can read, with the keys at each member's own connector and none on the platform. The two API fields that carry it, how the first implementation, a proof of concept, encrypts and signs, where every connector stands (the SDK and the gateway engine now implement it too), and the platform's format check on encrypted text.</p>
       <div class="sys-row">
         <a class="sys" href="topics/end-to-end-encryption.html">Read the topic</a>
         <span class="sys muted">Live <span>· two API fields</span></span>
         <span class="sys muted">PoC <span>· Dynamics</span></span>
         <span class="sys muted">Released <span>· SDK module, Gateway engine</span></span>
-        <span class="sys muted">Fix decided <span>· sanitizer rewrites ciphertext</span></span>
+        <span class="sys muted">Fixed <span>· ciphertext comes back as sent</span></span>
       </div>
     </div>
     <div class="topic-band" style="border-left:3px solid var(--orange)">

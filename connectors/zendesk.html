@@ -308,9 +308,9 @@ Accept: application/json, application/problem+json</code></pre>
     </figure>
     <ul class="tight">
       <li><strong>Gate every SLA display and breach check on <code>status === 'OPEN'</code> and a past <code>respondBy</code>, on inbound cases only.</strong> That is what the connector's background poller checks, together with <code>responded === false</code>. Showing a countdown on an ACCEPTED case is showing a deadline TSANet is no longer tracking.</li>
-      <li><strong>Only the submitting company can close.</strong> Calling <code>/closure</code> as the receiver returns an error, so show the Close action only when <code>direction === 'OUTBOUND'</code>.</li>
+      <li><strong>Only the submitting company should close.</strong> That is TSANet's design, but the API does not enforce it: a receiver's <code>/closure</code> call on an accepted case is not refused. Show the Close action only when <code>direction === 'OUTBOUND'</code>. <em>Spec-read and source-read, 2026-12-23.</em></li>
       <li><strong><code>token</code> is the primary key</strong> — save it the moment a case is created. The numeric <code>id</code> exists but every API path uses <code>token</code>.</li>
-      <li><strong><code>PENDINGACTION</code></strong> is an additional status the <code>/v2</code> list endpoints return and filter on; it surfaces cases awaiting an action from your side.</li>
+      <li><strong><code>PENDINGACTION</code></strong> is a filter on the <code>/v2</code> list endpoints, not a status a case can have; it surfaces cases awaiting an action from your side.</li>
       <li><strong>Zendesk date fields are <code>YYYY-MM-DD</code> only.</strong> An ISO datetime like <code>2026-05-08T14:00:00Z</code> is silently rejected — truncate <code>respondBy</code> with <code>.substring(0, 10)</code>.</li>
     </ul>
   </div>

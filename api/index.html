@@ -22,6 +22,7 @@
   .out{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
   .out a{font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 14px;color:var(--slate);transition:border-color .15s,color .15s}
   .out a:hover{border-color:var(--blue);color:var(--blue)}
+  .ex-label{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--slate);margin:20px 0 -8px}
   .gotcha{border-left:3px solid var(--orange);padding-left:16px;margin:18px 0}
   .gotcha h4{font-family:var(--disp);font-size:16px;font-weight:700;margin:0 0 5px;letter-spacing:-.01em}
   .gotcha p{margin:0 0 6px;font-size:14px}
@@ -60,6 +61,7 @@
     </div>
     <div class="toc">
       <a href="#reference">Endpoint Reference</a>
+      <a href="#walkthrough">One Case, End to End</a>
       <a href="#errors">Error Modes</a>
       <a href="#auth">Authentication</a>
       <a href="#partners">Partners &amp; Forms</a>
@@ -85,6 +87,60 @@
         <a href="../connectors/connect-sdk.html">Java client →</a>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="walkthrough">
+  <div class="wrap">
+    <p class="eyebrow">Worked example</p>
+    <h2>One Case, End to End</h2>
+    <p>This is the usual path for a case you send: find the partner, read their form, create the case, exchange notes and close it. The rest of this page covers what can go wrong at each step.</p>
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 1080 826" style="min-width:960px" role="img" aria-label="Sequence of one collaboration case between your system, TSANet Connect and the partner. You search for the partner, read its form and create the case, then save the token. TSANet sends the partner a created event, and the partner reads the case and approves it. You receive a response event and read the case. Both sides add notes, each announced by a note event. You close the case and the partner receives a closed event.">
+          <defs><marker id="wkA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+          <rect class="bx-acc" x="30" y="14" width="200" height="40" rx="7"/><text class="tt" x="130" y="39" text-anchor="middle">Your system</text>
+          <rect class="bx" x="440" y="14" width="200" height="40" rx="7"/><text class="tt" x="540" y="39" text-anchor="middle">TSANet Connect</text>
+          <rect class="bx-ext" x="850" y="14" width="200" height="40" rx="7"/><text class="tt" x="950" y="39" text-anchor="middle">Partner's system</text>
+          <g stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"><line x1="130" y1="54" x2="130" y2="816"/><line x1="540" y1="54" x2="540" y2="816"/><line x1="950" y1="54" x2="950" y2="816"/></g>
+          <path class="ln" d="M130,92 H534" marker-end="url(#wkA)"/><text class="ts" x="146" y="84">1 · GET /v1/partners/{searchTerm}</text>
+          <path class="ln" stroke-dasharray="5 4" d="M540,128 H136" marker-end="url(#wkA)"/><text class="ts" x="146" y="120">matching partners, each with a documentId</text>
+          <path class="ln" d="M130,164 H534" marker-end="url(#wkA)"/><text class="ts" x="146" y="156">2 · GET /v1/forms/document/{documentId}</text>
+          <path class="ln" stroke-dasharray="5 4" d="M540,200 H136" marker-end="url(#wkA)"/><text class="ts" x="146" y="192">the partner's form, with its customFields</text>
+          <path class="ln" d="M130,236 H534" marker-end="url(#wkA)"/><text class="ts" x="146" y="228">3 · POST /v1/collaboration-requests</text>
+          <path class="ln" stroke-dasharray="5 4" d="M540,272 H136" marker-end="url(#wkA)"/><text class="ts" x="146" y="264">the new case: token, status OPEN</text>
+          <rect class="bx-grn" x="30" y="286" width="200" height="30" rx="6"/><text class="ts" x="130" y="305" text-anchor="middle">Save the token first</text>
+          <path class="lnA" style="stroke:var(--orange)" d="M540,352 H944" marker-end="url(#wkA)"/><text class="ts" x="556" y="344" style="fill:var(--orange)">4 · event: collaboration-request.created</text>
+          <path class="ln" d="M950,388 H546" marker-end="url(#wkA)"/><text class="ts" x="556" y="380">GET /v1/collaboration-requests/{token}</text>
+          <path class="ln" d="M950,424 H546" marker-end="url(#wkA)"/><text class="ts" x="556" y="416">5 · POST …/{token}/approval</text>
+          <rect class="bx-grn" x="440" y="438" width="200" height="30" rx="6"/><text class="ts" x="540" y="457" text-anchor="middle">Status: ACCEPTED</text>
+          <path class="lnA" style="stroke:var(--orange)" d="M540,504 H136" marker-end="url(#wkA)"/><text class="ts" x="146" y="496" style="fill:var(--orange)">event: …response.created</text>
+          <path class="ln" d="M130,540 H534" marker-end="url(#wkA)"/><text class="ts" x="146" y="532">GET /v1/collaboration-requests/{token}</text>
+          <path class="ln" d="M130,576 H534" marker-end="url(#wkA)"/><text class="ts" x="146" y="568">6 · POST …/{token}/notes</text>
+          <path class="lnA" style="stroke:var(--orange)" d="M540,612 H944" marker-end="url(#wkA)"/><text class="ts" x="556" y="604" style="fill:var(--orange)">event: …note.created</text>
+          <path class="ln" d="M950,648 H546" marker-end="url(#wkA)"/><text class="ts" x="556" y="640">POST …/{token}/notes</text>
+          <path class="lnA" style="stroke:var(--orange)" d="M540,684 H136" marker-end="url(#wkA)"/><text class="ts" x="146" y="676" style="fill:var(--orange)">event: …note.created</text>
+          <path class="ln" d="M130,720 H534" marker-end="url(#wkA)"/><text class="ts" x="146" y="712">7 · POST …/{token}/closure</text>
+          <rect class="bx-ext" x="440" y="734" width="200" height="30" rx="6"/><text class="ts" x="540" y="753" text-anchor="middle">Status: CLOSED</text>
+          <path class="lnA" style="stroke:var(--orange)" d="M540,800 H944" marker-end="url(#wkA)"/><text class="ts" x="556" y="792" style="fill:var(--orange)">event: …collaboration-request.closed</text>
+        </svg>
+      </div>
+      <figcaption>Gray arrows are API calls, dashed arrows are their responses, and orange arrows are webhook events. To keep the picture short, it shows only the events the other side needs. <a href="#own-events">Both companies get every event</a>, including for their own actions.</figcaption>
+    </figure>
+    <div class="twrap">
+      <table>
+        <thead><tr><th>Step</th><th>Who</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>1–2. Find the partner and read the form</td><td>Submitter</td><td><a href="#ex-partner">Partner search and form field</a></td></tr>
+          <tr><td>3. Create the case</td><td>Submitter</td><td><a href="#ex-create">Create request and response</a></td></tr>
+          <tr><td>4. Hear about a new case</td><td>Receiver</td><td><a href="#ex-event">Webhook event</a></td></tr>
+          <tr><td>5. Accept it</td><td>Receiver</td><td><a href="#ex-approve">Approval request</a></td></tr>
+          <tr><td>6. Add notes</td><td>Both</td><td><a href="#ex-note">Note request</a></td></tr>
+          <tr><td>7. Close it</td><td>Submitter</td><td><a href="#ex-approve">Closure request</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note"><strong>About the examples on this page.</strong> Every name, ID, token and value is made up. <code>$BASE</code> is the environment's address, <code>https://connect2.tsanet.net</code> for Beta, and <code>$TOKEN</code> is your access token. The JSON was checked on 2026-12-23 against the specification that Production and Beta both serve. The calls were not run live.</div>
   </div>
 </section>
 
@@ -157,6 +213,18 @@
         </tbody>
       </table>
     </div>
+
+    <p class="ex-label">Get a token, then check which company it belongs to</p>
+    <pre><code>curl -X POST "https://login.microsoftonline.com/$TENANT_ID/oauth2/v2.0/token" \
+  -d "grant_type=client_credentials" \
+  -d "client_id=$CLIENT_ID" \
+  --data-urlencode "client_secret=$CLIENT_SECRET" \
+  -d "scope=$AUDIENCE_GUID/.default"
+
+# Use access_token from the response as $TOKEN on every call
+curl "$BASE/v1/me" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json, application/problem+json"</code></pre>
 
     <h3 id="self-issue">Issuing Your Own Client Secret</h3>
     <p>Members now create the client secrets for their OAuth client themselves, in the TSANet webapp, instead of asking TSANet for one. TSANet still creates the client, meaning the app registration and its client ID, and still maps it to your member company. What moves to you is the secret, and with it the rotation.</p>
@@ -246,6 +314,32 @@
       <h4><code>adminNote</code> is HTML to render, not to strip</h4>
       <p>The form's "Partner instructions" field is authored HTML with links. Escaping shows raw tags; stripping loses the links. Sanitize against a tag allowlist and render it. This is the one field that is the exception to stripping HTML.</p>
     </div>
+    <h3 id="ex-partner">Example: From Partner Name to Form</h3>
+    <p>The <code>documentId</code> identifies the <em>receiving partner's</em> form. It is different for every partner, and for each department with its own form.</p>
+    <p class="ex-label">GET /v1/partners/Example%20Partner</p>
+    <pre><code>[
+  {
+    "companyName": "Example Partner",
+    "departmentName": "Storage Support",
+    "companyId": 501,
+    "departmentId": 77,
+    "documentId": 12345,
+    "tags": []
+  }
+]</code></pre>
+    <p class="ex-label">GET /v1/forms/document/12345 · one entry from customFields, shortened</p>
+    <pre><code>{
+  "fieldId": 2001,
+  "section": "PROBLEM_SECTION",
+  "label": "Product",
+  "options": "Product A\r\nProduct B\r\nProduct C",
+  "type": "SELECT",
+  "displayOrder": 8,
+  "value": null,
+  "selections": [],
+  "required": false
+}</code></pre>
+    <p>To submit the form, set <code>value</code> on each field and send every field back, including optional ones you leave empty. Leaving one out makes the create call fail. An empty required field does not, so check required fields yourself. <em>Source-read on the release branch, 2026-12-23.</em></p>
     <p>Search returns an array: a company with several departments returns several results. Use <code>departmentId</code> for precise routing when it is available, and use <code>/v1/partners/{searchTerm}</code> for lookup. Do not use <code>/v1/partners/search</code>: it does not currently work, returning 500 (probed on Beta; Production untested). Neither specification marks it deprecated yet; a deprecation is pending.</p>
   </div>
 </section>
@@ -254,6 +348,64 @@
   <div class="wrap">
     <p class="eyebrow">Collaboration requests</p>
     <h2>The Lifecycle, and the Four Rules That Catch People</h2>
+    <h3 id="ex-create">Example: Create a Case</h3>
+    <p class="ex-label">POST /v1/collaboration-requests · request body</p>
+    <pre><code>{
+  "documentId": 12345,
+  "internalCaseNumber": "CASE-100234",
+  "problemSummary": "Backup job fails with a timeout",
+  "problemDescription": "The nightly backup job has failed with a timeout since December 20.",
+  "priority": "MEDIUM",
+  "submitterContactDetails": {
+    "name": "Alex Smith",
+    "email": "alex.smith@example.com",
+    "phone": "+1 555 010 0100"
+  },
+  "customFields": [
+    {
+      "fieldId": 2001,
+      "section": "PROBLEM_SECTION",
+      "label": "Product",
+      "options": "Product A\r\nProduct B\r\nProduct C",
+      "type": "SELECT",
+      "displayOrder": 8,
+      "value": "Product B",
+      "selections": [],
+      "required": false
+    }
+  ],
+  "internalNotes": [],
+  "testSubmission": true
+}</code></pre>
+    <p class="ex-label">200 · response, shortened</p>
+    <pre><code>{
+  "id": 98765,
+  "token": "tok_abc123",
+  "status": "OPEN",
+  "direction": "OUTBOUND",
+  "submitCompanyName": "Your Company",
+  "submitterCaseNumber": "CASE-100234",
+  "receiveCompanyName": "Example Partner",
+  "receiveCompanyId": 501,
+  "receiverCaseNumber": null,
+  "summary": "Backup job fails with a timeout",
+  "description": "The nightly backup job has failed with a timeout since December 20.",
+  "priority": "MEDIUM",
+  "respondBy": "2026-12-23T21:00:00Z",
+  "responded": false,
+  "testCase": true,
+  "customFields": [
+    {
+      "id": 440017,
+      "section": "PROBLEM_SECTION",
+      "fieldName": "Product",
+      "value": "Product B",
+      "displayOrder": 8,
+      "type": "SELECT"
+    }
+  ]
+}</code></pre>
+    <p>The same values come back under other names, and the custom field has lost its <code>fieldId</code>. Both are explained below.</p>
     <div class="gotcha">
       <h4>What you send is not what you read back</h4>
       <p>The write model and the read model use <strong>different names for the same fields</strong>. You POST <code>problemSummary</code> and <code>problemDescription</code>; you GET <code>summary</code> and <code>description</code>. Your own case number goes out as <code>internalCaseNumber</code> and comes back as <code>submitterCaseNumber</code> or <code>receiverCaseNumber</code> depending on which side you are. Contact details go out under <code>submitterContactDetails</code> and come back flattened onto the case.</p>
@@ -269,6 +421,37 @@
       <p>A second POST with the same <code>internalCaseNumber</code> creates a <em>second case</em>. Since a timeout or a 5xx leaves you unable to tell whether the first one landed, a naive retry is how partners receive duplicate requests. Treat ambiguous outcomes as ambiguous: park the flow, reconcile by lookup, and only then re-arm the retry.</p>
       <p class="where">The full outcome taxonomy is on <a href="../connectors/fin-intercom.html#taxonomy">Fin / Intercom → Submit outcomes</a></p>
     </div>
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 1090 340" style="min-width:960px" role="img" aria-label="What to do after sending a create request. On 200, save the token. On a 4xx, a clear rejection, no case was created, so fix the request and resend. On a timeout or a 5xx you cannot tell, so look the case up by your internal case number. If it is found, save its token. If it is not, wait, look again, then resend.">
+          <defs><marker id="rtA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+          <rect class="bx-acc" x="20" y="122" width="170" height="56" rx="8"/><text class="tt" x="34" y="145">POST create</text><text class="ts" x="34" y="164">with your case number</text>
+          <path class="ln" d="M190,138 C230,130 230,50 264,48" marker-end="url(#rtA)"/>
+          <path class="ln" d="M190,150 H264" marker-end="url(#rtA)"/>
+          <path class="ln" d="M190,162 C230,170 230,250 264,252" marker-end="url(#rtA)"/>
+          <rect class="bx-grn" x="270" y="20" width="220" height="56" rx="8"/><text class="tt" x="284" y="43">200</text><text class="ts" x="284" y="62">You have the token</text>
+          <rect class="bx" x="270" y="122" width="220" height="56" rx="8"/><text class="tt" x="284" y="145">4xx</text><text class="ts" x="284" y="164">A clear rejection</text>
+          <rect class="bx" x="270" y="224" width="220" height="56" rx="8" style="stroke:var(--red)"/><text class="tt" x="284" y="247">Timeout or 5xx</text><text class="ts" x="284" y="266">You cannot tell</text>
+          <path class="ln" d="M490,48 H554" marker-end="url(#rtA)"/>
+          <path class="ln" d="M490,150 H554" marker-end="url(#rtA)"/>
+          <path class="ln" d="M490,252 H554" marker-end="url(#rtA)"/>
+          <rect class="bx-grn" x="560" y="20" width="220" height="56" rx="8"/><text class="ts" x="574" y="43">Save the token.</text><text class="ts" x="574" y="62">Done.</text>
+          <rect class="bx" x="560" y="122" width="220" height="56" rx="8"/><text class="ts" x="574" y="145">No case was created.</text><text class="ts" x="574" y="164">Fix the request and resend.</text>
+          <rect class="bx-acc" x="560" y="224" width="220" height="56" rx="8"/><text class="tt" x="574" y="247">Look it up</text><text class="ts" x="574" y="266">list?internalCaseNumber=…</text>
+          <path class="ln" d="M780,244 C815,240 815,214 844,210" marker-end="url(#rtA)"/>
+          <path class="ln" d="M780,262 C815,266 815,292 844,296" marker-end="url(#rtA)"/>
+          <text class="ts" x="772" y="208">found</text>
+          <text class="ts" x="768" y="306">not found</text>
+          <rect class="bx-grn" x="850" y="182" width="220" height="56" rx="8"/><text class="ts" x="864" y="205">The first call worked.</text><text class="ts" x="864" y="224">Save its token.</text>
+          <rect class="bx" x="850" y="268" width="220" height="56" rx="8"/><text class="ts" x="864" y="291">Wait, look again,</text><text class="ts" x="864" y="310">then resend.</text>
+        </svg>
+      </div>
+      <figcaption>What to do after a create call. This depends on sending the <a href="#errors">problem+json <code>Accept</code> header</a>; without it, clear rejections also arrive as 500. If a resend fails the same way, check your payload, because a missing required field is a 500 too. If one of your tickets can have cases with several partners, match on <code>receiveCompanyId</code> as well as your case number.</figcaption>
+    </figure>
+    <p class="ex-label">Look the case up before you resend</p>
+    <pre><code>curl "$BASE/v2/collaboration-requests/list?internalCaseNumber=CASE-100234" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json, application/problem+json"</code></pre>
     <div class="gotcha">
       <h4>The response clock runs while a case is OPEN, not while <code>responded</code> is false</h4>
       <p><code>respondBy</code> is the receiver's deadline for a first response. The platform sets it when the case is created, from the community's response time for the case's priority, and tracks it only while the case is OPEN. If the case is still OPEN when <code>respondBy</code> passes, the platform emails both companies once and adds a system note with the receiver's escalation instructions. Accepting, rejecting or requesting information takes the case out of OPEN and ends the receiver's clock, so a countdown shown on any other status is a deadline nobody is measuring.</p>
@@ -277,9 +460,9 @@
       <p class="where">Source-read on the API's release branch and the TSANet web application, 2026-12-22; not probed</p>
     </div>
     <div class="gotcha">
-      <h4>Only the submitting company can close</h4>
-      <p>Calling <code>/closure</code> as the receiver returns an error. Show the action only on outbound cases. And note the asymmetry with acceptance: a case cannot be closed while still OPEN by <em>either</em> party, so every case that ends cleanly must pass through acceptance first.</p>
-      <p class="where">Probed and diagrammed on <a href="../connectors/fin-intercom.html#class">Fin / Intercom → lifecycle</a></p>
+      <h4>Only the submitting company should close, and your integration has to enforce it</h4>
+      <p>By design, the company that submitted a case is the one that closes it. The API does not enforce this: the specification lets either company close an accepted case, and the release branch has no check for it. Show the action only on outbound cases. And note the asymmetry with acceptance: a case cannot be closed while still OPEN by <em>either</em> party, so every case that ends cleanly must pass through acceptance first.</p>
+      <p class="where">Who can close: spec-read and source-read, 2026-12-23. OPEN cases: probed and diagrammed on <a href="../connectors/fin-intercom.html#class">Fin / Intercom → lifecycle</a></p>
     </div>
       <div class="gotcha">
         <h4>Cases auto-close after 30 days of inactivity</h4>
@@ -287,7 +470,28 @@
         <p class="where">Documented on the <a href="../connectors/salesforce.html">Salesforce</a> and <a href="../connectors/dynamics.html">Dynamics</a> connector pages — not probed here</p>
       </div>
     <h3>Statuses</h3>
-    <p>The enum is <code>OPEN</code>, <code>INFORMATION</code>, <code>ACCEPTED</code>, <code>REJECTED</code>, <code>CLOSED</code>, <code>PENDINGACTION</code> — plus <code>ALL</code> as a list filter. <code>PENDINGACTION</code> surfaces cases awaiting an action from your side; it is thinly documented, so treat an unrecognised value as unknown rather than guessing. A stale status is visibly wrong; a guessed one is invisibly wrong.</p>
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 1110 340" style="min-width:960px" role="img" aria-label="Case statuses. Create makes a case OPEN. The receiver can approve it to ACCEPTED, reject it to REJECTED or request information, which makes it INFORMATION. An information response from the submitter leaves it at INFORMATION, from which the receiver can still approve or reject. The submitter closes an ACCEPTED case. REJECTED and CLOSED are final.">
+          <defs><marker id="lcA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+          <path class="ln" d="M515,16 V44" marker-end="url(#lcA)"/><text class="ts" x="527" y="30">create · submitter</text>
+          <rect class="bx-acc" x="430" y="50" width="170" height="50" rx="8"/><text class="tt" x="515" y="80" text-anchor="middle">OPEN</text>
+          <rect class="bx-acc" x="430" y="220" width="170" height="50" rx="8"/><text class="tt" x="515" y="250" text-anchor="middle">INFORMATION</text>
+          <rect class="bx-grn" x="720" y="135" width="150" height="50" rx="8"/><text class="tt" x="795" y="165" text-anchor="middle">ACCEPTED</text>
+          <rect class="bx-ext" x="950" y="135" width="140" height="50" rx="8"/><text class="tt" x="1020" y="165" text-anchor="middle">CLOSED</text>
+          <rect class="bx-ext" x="120" y="135" width="150" height="50" rx="8"/><text class="tt" x="195" y="165" text-anchor="middle">REJECTED</text>
+          <path class="ln" d="M600,75 C690,75 795,85 795,129" marker-end="url(#lcA)"/><text class="ts" x="690" y="66">approval · receiver</text>
+          <path class="ln" d="M600,245 C690,245 795,235 795,191" marker-end="url(#lcA)"/><text class="ts" x="690" y="266">approval · receiver</text>
+          <path class="ln" d="M430,75 C340,75 195,85 195,129" marker-end="url(#lcA)"/><text class="ts" x="340" y="66" text-anchor="end">rejection · receiver</text>
+          <path class="ln" d="M430,245 C340,245 195,235 195,191" marker-end="url(#lcA)"/><text class="ts" x="340" y="266" text-anchor="end">rejection · receiver</text>
+          <path class="ln" d="M515,100 V214" marker-end="url(#lcA)"/><text class="ts" x="527" y="160">information-request · receiver</text>
+          <path class="ln" d="M470,270 C470,312 560,312 560,276" marker-end="url(#lcA)"/><text class="ts" x="515" y="324" text-anchor="middle">information-response · submitter</text>
+          <path class="ln" d="M870,160 H944" marker-end="url(#lcA)"/><text class="ts" x="907" y="151" text-anchor="middle">closure</text><text class="ts" x="907" y="178" text-anchor="middle">submitter</text>
+        </svg>
+      </div>
+      <figcaption>Each arrow names the call and who makes it. Answering an information request does <em>not</em> move the case back to OPEN: it stays at INFORMATION until the receiver accepts or rejects it. The API has no call that reopens a REJECTED or CLOSED case, and none that closes a case before it is accepted. <em>Source-read on the release branch, 2026-12-23.</em></figcaption>
+    </figure>
+    <p>A case has one of five statuses: <code>OPEN</code>, <code>INFORMATION</code>, <code>ACCEPTED</code>, <code>REJECTED</code> or <code>CLOSED</code>. The list endpoints' <code>status</code> filter also takes <code>ALL</code> and <code>PENDINGACTION</code>. <code>PENDINGACTION</code> surfaces cases awaiting an action from your side and is thinly documented; the specification does not list it as a status a case can have. Treat an unrecognised value as unknown rather than guessing. A stale status is visibly wrong; a guessed one is invisibly wrong.</p>
     <div class="gotcha">
       <h4>Approval is a commitment, not a routing step</h4>
       <p>Accepting tells the partner an engineer is engaged, and it satisfies the SLA at the same moment. Those pull in opposite directions, which is why automating acceptance is a real decision rather than a convenience: a rule that accepts something nobody will work stops the clock and leaves the partner waiting — worse for them than an honest breach, because a breach is visible.</p>
@@ -295,7 +499,25 @@
     </div>
     <h3>Approval's Email Carries an Undocumented Constraint</h3>
     <p><code>engineerEmail</code> is required on <code>/approval</code> — the specification marks it required, though omitting it still returns an unhelpful error. What the specification does not say: the address must be on your company's TSANet-registered domain. An individual agent's own address fails domain validation, so use the dedicated API user's address.</p>
+    <h3 id="ex-approve">Example: Accept, Then Close</h3>
+    <p><code>caseNumber</code> is the receiver's own case number. The submitter then reads it as <code>receiverCaseNumber</code>.</p>
+    <p class="ex-label">POST /v1/collaboration-requests/tok_abc123/approval · sent by the receiver</p>
+    <pre><code>{
+  "caseNumber": "PARTNER-5567",
+  "engineerName": "Sam Lee",
+  "engineerEmail": "connect-api@partner.example",
+  "engineerPhone": "+1 555 010 0199",
+  "nextSteps": "Reviewing the job logs. Next update within two hours."
+}</code></pre>
+    <p class="ex-label">Later, sent by the submitter · no request body</p>
+    <pre><code>curl -X POST "$BASE/v1/collaboration-requests/tok_abc123/closure" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json, application/problem+json"</code></pre>
     <h3>Listing and Polling</h3>
+    <p class="ex-label">Everything that changed since your last poll</p>
+    <pre><code>curl "$BASE/v2/collaboration-requests/list?updatedAfter=2026-12-23T18:00:00Z" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json, application/problem+json"</code></pre>
     <ul class="tight">
       <li><code>/v2/collaboration-requests</code> is paginated and returns <code>{content:[...]}</code>; <code>/v2/collaboration-requests/list</code> returns a plain array and supports <code>updatedAfter</code> and <code>createdAfter</code>. The deprecated <code>GET /v1/collaboration-requests</code> accepts both filters as well (ignored when its <code>paginated</code> flag is true), so the reason to move is the sunset, not a missing parameter.</li>
       <li>Store the <code>updatedAt</code> of the last synced record and pass it as <code>updatedAfter</code> on the next poll. Overlap the window slightly rather than trusting exact boundaries.</li>
@@ -309,6 +531,26 @@
   <div class="wrap">
     <p class="eyebrow">Notes &amp; attachments</p>
     <h2>Two Fields, Rendered Twice</h2>
+    <h3 id="ex-note">Example: Add a Note</h3>
+    <p class="ex-label">POST /v1/collaboration-requests/tok_abc123/notes · request body</p>
+    <pre><code>{
+  "summary": "Job logs attached to the ticket",
+  "description": "&lt;p&gt;The timeout starts after the &lt;b&gt;index&lt;/b&gt; step.&lt;/p&gt;",
+  "priority": "MEDIUM"
+}</code></pre>
+    <p class="ex-label">200 · response, shortened</p>
+    <pre><code>{
+  "id": 771204,
+  "token": "tok_note456",
+  "companyId": 500,
+  "companyName": "Your Company",
+  "direction": "OUTBOUND",
+  "summary": "Job logs attached to the ticket",
+  "description": "&lt;p&gt;The timeout starts after the &lt;b&gt;index&lt;/b&gt; step.&lt;/p&gt;",
+  "priority": "MEDIUM",
+  "createdAt": "2026-12-23T18:42:10Z"
+}</code></pre>
+    <p>Save each note's <code>id</code>. TSANet cannot tell you that a note never reached your system, so compare the IDs you hold with <code>GET …/{token}/notes</code> to find any you missed.</p>
     <div class="gotcha">
       <h4>Never copy <code>summary</code> into <code>description</code></h4>
       <p><code>summary</code> is required, with a declared maximum of 500 characters; <code>description</code> is optional, with a declared maximum of 5,000. The web UI renders both as separate labelled sections, so posting identical values displays the text twice. It looks like a duplication bug and it is intentional rendering. Present two fields — Subject and Details — and send <code>description</code> only when it has content.</p>
@@ -383,6 +625,69 @@ org.tsanet.connect.collaboration-request.closed
 org.tsanet.connect.collaboration-request.response.created
 org.tsanet.connect.collaboration-request.response.updated
 org.tsanet.connect.collaboration-request.note.created</code></pre>
+    <h3 id="ex-event">Example: Subscribe, Receive, Verify</h3>
+    <figure>
+      <div class="diagram">
+        <svg viewBox="0 0 1120 290" style="min-width:980px" role="img" aria-label="Handling a webhook. TSANet posts an event to your endpoint, which checks the signature, queues the event and answers 200 within 30 seconds. Your worker skips event IDs it has already seen, reads the case by token from the Connect API and updates your ticket. A scheduled poll of the list endpoint catches anything that was missed.">
+          <defs><marker id="whA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+          <rect class="bx" x="20" y="40" width="160" height="60" rx="8"/><text class="tt" x="34" y="63">TSANet</text><text class="ts" x="34" y="82">sends the event</text>
+          <rect class="bx-acc" x="290" y="40" width="230" height="60" rx="8"/><text class="tt" x="304" y="63">Your endpoint</text><text class="ts" x="304" y="82">check signature, then queue</text>
+          <rect class="bx-acc" x="640" y="40" width="190" height="60" rx="8"/><text class="tt" x="654" y="63">Your worker</text><text class="ts" x="654" y="82">skip event IDs already seen</text>
+          <rect class="bx-grn" x="930" y="40" width="170" height="60" rx="8"/><text class="tt" x="944" y="63">Your ticket</text><text class="ts" x="944" y="82">update what changed</text>
+          <path class="lnA" style="stroke:var(--orange)" d="M180,58 H284" marker-end="url(#whA)"/><text class="ts" x="192" y="50">POST event</text>
+          <path class="ln" stroke-dasharray="5 4" d="M290,84 H186" marker-end="url(#whA)"/><text class="ts" x="192" y="118">200 within 30 s</text>
+          <path class="ln" d="M520,70 H634" marker-end="url(#whA)"/><text class="ts" x="555" y="62">queue</text>
+          <path class="ln" d="M830,70 H924" marker-end="url(#whA)"/>
+          <path class="ln" d="M700,100 V204" marker-end="url(#whA)"/><text class="ts" x="692" y="156" text-anchor="end">GET …/{token}</text>
+          <path class="ln" stroke-dasharray="5 4" d="M770,210 V106" marker-end="url(#whA)"/><text class="ts" x="780" y="156">the case as it is now</text>
+          <rect class="bx" x="640" y="210" width="190" height="60" rx="8"/><text class="tt" x="654" y="233">Connect API</text><text class="ts" x="654" y="252">the source of truth</text>
+          <rect class="bx" x="290" y="210" width="230" height="60" rx="8"/><text class="tt" x="304" y="233">Scheduled poll</text><text class="ts" x="304" y="252">list?updatedAfter=…</text>
+          <path class="ln" d="M520,240 H634" marker-end="url(#whA)"/><text class="ts" x="532" y="232">catches misses</text>
+        </svg>
+      </div>
+      <figcaption>Answer first, work later. The event only tells you which case to read. The scheduled poll covers events that never arrived.</figcaption>
+    </figure>
+    <p class="ex-label">POST /v2/webhooks · request body</p>
+    <pre><code>{
+  "callbackUrl": "https://support.example.com/webhooks/tsanet",
+  "eventTypes": [
+    "org.tsanet.connect.collaboration-request.created",
+    "org.tsanet.connect.collaboration-request.note.created",
+    "org.tsanet.connect.collaboration-request.response.created",
+    "org.tsanet.connect.collaboration-request.closed"
+  ],
+  "callbackAuth": {
+    "type": "HEADER",
+    "headerName": "X-Webhook-Key",
+    "headerValue": "&lt;your value&gt;"
+  }
+}</code></pre>
+    <p class="ex-label">What arrives at your endpoint · Content-Type: application/cloudevents+json</p>
+    <pre><code>{
+  "specversion": "1.0",
+  "id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+  "source": "https://connect2.tsanet.net",
+  "type": "org.tsanet.connect.collaboration-request.note.created",
+  "time": "2026-12-23T18:42:10Z",
+  "datacontenttype": "application/json",
+  "subscriptionid": "42",
+  "data": {
+    "requestToken": "tok_abc123",
+    "noteToken": "tok_note456"
+  }
+}</code></pre>
+    <p>A <code>response.created</code> event covers accepting, rejecting, asking for information and answering. It carries a <code>responseId</code> but not which of the four happened, so read the case and check its status and <code>caseResponses</code>.</p>
+    <p class="ex-label">Check X-Hub-Signature-256 against the raw body, before parsing it · Python</p>
+    <pre><code>import hashlib, hmac
+
+def is_from_tsanet(raw_body: bytes, header: str, secret: str) -&gt; bool:
+    expected = "sha256=" + hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected.encode(), header.encode())</code></pre>
+    <div class="gotcha" id="own-events">
+      <h4>You also get events for your own actions</h4>
+      <p>Every event goes to the subscriptions of both companies on the case. When you add a note, your own endpoint gets <code>note.created</code> too. Check the note's <code>direction</code> or its <code>id</code> before you copy it into your ticket, or you will import your own notes as if the partner had sent them.</p>
+      <p class="where">Source-read on the release branch, 2026-12-23; not probed</p>
+    </div>
     <div class="gotcha">
       <h4>Payloads are thin — the fetch is what establishes truth</h4>
       <p>An event names a token and little else. Do not try to reconstruct state from the event body: acknowledge fast, then fetch the case and act on what you read. This also makes redelivery harmless, provided your writes are keyed on the token.</p>

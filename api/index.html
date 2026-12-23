@@ -300,7 +300,7 @@
       <li><code>/v2/collaboration-requests</code> is paginated and returns <code>{content:[...]}</code>; <code>/v2/collaboration-requests/list</code> returns a plain array and supports <code>updatedAfter</code> and <code>createdAfter</code>. The deprecated <code>GET /v1/collaboration-requests</code> accepts both filters as well (ignored when its <code>paginated</code> flag is true), so the reason to move is the sunset, not a missing parameter.</li>
       <li>Store the <code>updatedAt</code> of the last synced record and pass it as <code>updatedAfter</code> on the next poll. Overlap the window slightly rather than trusting exact boundaries.</li>
       <li><strong>There is no <code>/v1/cases</code> endpoint.</strong> It is a common wrong guess that 404s.</li>
-      <li><code>testSubmission: true</code> submits without creating real SLA timers or partner notifications. Note the asymmetry: you <em>write</em> <code>testSubmission</code> and <em>read</em> <code>testCase</code>.</li>
+      <li><code>testSubmission: true</code> only labels a case as a test, which keeps it out of TSANet's case counts. The receiving company still gets the case, <code>respondBy</code> is set as usual, and the missed-response alerts and webhooks don't check the flag. Send test cases only on Beta, to a test member or a partner who has agreed to them. <em>Source-read 2026-12-22; not probed on Production.</em> Note the asymmetry: you <em>write</em> <code>testSubmission</code> and <em>read</em> <code>testCase</code>.</li>
     </ul>
   </div>
 </section>

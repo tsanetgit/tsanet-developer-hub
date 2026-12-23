@@ -90,7 +90,7 @@ Content-Type: application/json
     <h3>2.2 Parameter Reference</h3>
     <table class="doc">
       <tr><th>Field</th><th>Required</th><th>Notes</th></tr>
-      <tr><td><code>testSubmission</code></td><td>No</td><td>Use <code>true</code> in development; suppresses SLA timers and partner notifications. Note you write <code>testSubmission</code> and read <code>testCase</code>.</td></tr>
+      <tr><td><code>testSubmission</code></td><td>Yes</td><td>Use <code>true</code> in development. It only labels the case as a test: the receiver still gets it and the response clock still runs. Note you write <code>testSubmission</code> and read <code>testCase</code>.</td></tr>
       <tr><td><code>priority</code></td><td>Yes</td><td><code>LOW</code>, <code>MEDIUM</code> or <code>HIGH</code>. Members running four-level severity scales need a mapping in both directions.</td></tr>
     </table>
 

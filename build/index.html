@@ -116,7 +116,7 @@
     <ol class="steps">
       <li><b>Get a Beta account</b> from <a href="mailto:membership@tsanet.org">membership@tsanet.org</a>, and if you will use OAuth client credentials, have TSANet provision your service principal at the same time — an app-only token is not accepted until they have.</li>
       <li><b>Call <code>GET /v1/me</code></b> and confirm the company your credentials resolve to. Every call is scoped to that identity.</li>
-      <li><b>Fetch a partner's process form fresh</b> and submit a case with <code>testSubmission: true</code>. Nothing you send reaches a real partner while the flag is set, and the <code>documentId</code> you must submit comes from that fetch.</li>
+      <li><b>Fetch a partner's process form fresh</b> and submit a case with <code>testSubmission: true</code>. The flag only labels the case as a test, and the receiving company still gets it, so submit to a test member or a partner who has agreed to it. The <code>documentId</code> you must submit comes from the form fetch.</li>
       <li><b>Read it back.</b> The shape you write is not the shape you read, and the response clock runs only while a case is OPEN, so gate on the status, not on <code>responded</code>. <a href="../docs/tsanet-2026-001-canonical-case-model.html">TSANET-2026-001</a> is the map.</li>
       <li><b>Send the Accept header on every call</b> — <code>Accept: application/json, application/problem+json</code> — or every rejection arrives as HTTP 500 and looks like an outage.</li>
       <li><b>Persist the token at creation</b>, before anything else in your flow can fail. There is no idempotency key on create; a blind retry is a second case.</li>
@@ -136,7 +136,7 @@
       <a class="sec-link" href="../tools/index.html">All tools →</a>
     </div>
     <div class="grid g3">
-      <a class="card" href="../tools/index.html#environments"><span class="chip live">Public</span><h3>Beta and the Test Flag</h3><p>The environment to build on, and the flag that keeps partners out of it until you mean it.</p></a>
+      <a class="card" href="../tools/index.html#environments"><span class="chip live">Public</span><h3>Beta and the Test Flag</h3><p>The environment to build on, and the flag that marks a case as a test without holding it back from the receiver.</p></a>
       <a class="card" href="../tools/index.html#reference"><span class="chip live">Public</span><h3>Reference and Postman</h3><p>The generated endpoint reference and a collection that exercises every path with your credentials.</p></a>
       <a class="card" href="../tools/index.html#sdk"><span class="chip live">Public</span><h3>connect-library</h3><p>The Java client as a public package; the console app and web demo behind it.</p></a>
       <a class="card" href="../tools/index.html#testing"><span class="chip">Access at onboarding</span><h3>Test Suites</h3><p>The Gateway conformance harness for adapter authors; the connector test harness is not public yet.</p></a>

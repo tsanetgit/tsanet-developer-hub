@@ -505,7 +505,7 @@ PUT  /api/v2/tickets/{id}.json
       <li><strong><code>documentId</code> is required on submission</strong> and must be fetched fresh from the form endpoint every time. Vendors update their forms; do not cache it long-term.</li>
       <li><strong>Partner search returns an array.</strong> A company with multiple departments returns multiple results — use <code>departmentId</code> for precise routing when it is available.</li>
       <li><strong>There is no <code>/v1/cases</code> endpoint.</strong> It is a common wrong guess that returns 404. The list endpoints are <code>/v2/collaboration-requests</code> (paginated, returns <code>{content:[...]}</code>) and <code>/v2/collaboration-requests/list</code> (plain array, supports <code>updatedAfter</code>).</li>
-      <li><strong><code>testSubmission: true</code></strong> submits without creating real SLA timers or partner notifications.</li>
+      <li><strong><code>testSubmission: true</code></strong> only labels a case as a test. The partner still receives it and the response clock still runs, so send test cases only to a test member or a partner who has agreed to them.</li>
     </ul>
   </div>
 </section>
